@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BING4318 – Teori dan Masalah Penerjemahan</title>
+<style>
+  /* ===== TOKENS ===== */
+  :root {
+    --ink:       #1a1a2e;
+    --ink-soft:  #3d3d5c;
+    --ink-muted: #7a7a9a;
+    --bg:        #f7f6f2;
+    --bg-card:   #ffffff;
+    --accent:    #3a5fd9;
+    --accent-2:  #e8703a;
+    --accent-bg: #eef1fc;
+    --border:    #e2e0da;
+    --success:   #2e7d52;
+    --sidebar-w: 280px;
+    --radius:    10px;
+    --font-head: 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --shadow:    0 2px 12px rgba(26,26,46,.08);
+    --shadow-md: 0 4px 24px rgba(26,26,46,.12);
+  }
+
+  /* ===== RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ===== LAYOUT ===== */
+  #app { display: flex; min-height: 100vh; }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    color: #e0e0f0;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform .3s ease;
+  }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+
+  .sidebar-header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .sidebar-header .course-code {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--accent-2);
+    text-transform: uppercase;
+  }
+  .sidebar-header h1 {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .nav-section { padding: 12px 0; }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: rgba(255,255,255,.35);
+    text-transform: uppercase;
+    padding: 4px 20px 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all .18s;
+    font-size: 13.5px;
+    color: rgba(255,255,255,.72);
+  }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav-item.active {
+    background: rgba(58,95,217,.25);
+    border-left-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-item .num {
+    width: 22px; height: 22px;
+    background: rgba(255,255,255,.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nav-item.active .num { background: var(--accent); }
+  .nav-item .icon { font-size: 14px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 11px;
+    color: rgba(255,255,255,.3);
+    text-align: center;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== TOP BAR ===== */
+  #topbar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  #topbar .breadcrumb {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  #topbar .breadcrumb span { color: var(--accent); font-weight: 600; }
+  #menu-toggle {
+    display: none;
+    background: none; border: none;
+    cursor: pointer;
+    padding: 6px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+
+  /* ===== PAGE ===== */
+  .page { display: none; padding: 40px 48px 80px; max-width: 900px; }
+  .page.active { display: block; }
+
+  /* ===== HOME ===== */
+  .home-hero {
+    background: linear-gradient(135deg, var(--ink) 0%, #2a3a7a 100%);
+    border-radius: var(--radius);
+    padding: 48px 40px;
+    color: #fff;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::after {
+    content: '翻';
+    position: absolute;
+    right: 40px; top: 20px;
+    font-size: 120px;
+    opacity: .05;
+    font-family: var(--font-head);
+  }
+  .home-hero .tag {
+    display: inline-block;
+    background: rgba(255,255,255,.12);
+    color: #c0cfff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .home-hero h2 {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .home-hero p { color: rgba(255,255,255,.72); font-size: 14.5px; max-width: 560px; }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .module-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: var(--shadow);
+  }
+  .module-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .module-card .mod-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .module-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+  .module-card p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+  .module-card .arrow {
+    margin-top: 12px;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .info-strip {
+    background: var(--accent-bg);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    border-left: 4px solid var(--accent);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .info-strip strong { color: var(--accent); }
+
+  /* ===== MODULE PAGES ===== */
+  .module-header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+  }
+  .module-header .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--accent-2);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .module-header h2 {
+    font-family: var(--font-head);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .module-header .desc {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    max-width: 680px;
+  }
+
+  /* KB Tabs */
+  .kb-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .kb-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 9px 16px;
+    border: none;
+    background: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--ink-muted);
+    font-weight: 500;
+    transition: all .18s;
+    text-align: center;
+  }
+  .kb-tab:hover { background: rgba(58,95,217,.08); color: var(--accent); }
+  .kb-tab.active { background: var(--bg-card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+
+  .kb-panel { display: none; }
+  .kb-panel.active { display: block; }
+
+  /* Content elements */
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 28px 0 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .subsection-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 12px;
+  }
+
+  p { margin-bottom: 12px; font-size: 14.5px; color: var(--ink-soft); }
+
+  /* Card with icon */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card p { margin: 0; }
+  .card .badge {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  /* Example box */
+  .example-box {
+    background: #f0f4ff;
+    border: 1px solid #c8d5f7;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin: 12px 0 20px;
+  }
+  .example-box .ex-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .example-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px 12px;
+    align-items: baseline;
+    font-size: 14px;
+  }
+  .example-row .label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 2px;
+  }
+  .example-row .arrow-icon { color: var(--accent-2); font-weight: 700; }
+  .example-row .value { color: var(--ink); }
+
+  /* Quote */
+  blockquote {
+    border-left: 3px solid var(--accent-2);
+    background: #fdf4ee;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0 18px;
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+
+  /* List */
+  ul.content-list, ol.content-list {
+    padding-left: 20px;
+    margin-bottom: 14px;
+  }
+  ul.content-list li, ol.content-list li {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  ul.content-list li strong, ol.content-list li strong { color: var(--ink); }
+
+  /* Grid cards for concepts */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 14px 0 20px;
+  }
+  .concept-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .concept-card .cc-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .concept-card h5 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .concept-card p { font-size: 12px; color: var(--ink-muted); margin: 0; }
+
+  /* Highlight / alert */
+  .highlight {
+    background: #fffbea;
+    border: 1px solid #ffe680;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #5a4a00;
+    margin: 14px 0;
+  }
+  .highlight strong { color: #3d3000; }
+
+  /* Ringkasan ujian */
+  .ujian-box {
+    background: linear-gradient(135deg, #1a1a2e, #2a3a7a);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .ujian-box h4 {
+    font-family: var(--font-head);
+    font-size: 16px;
+    margin-bottom: 14px;
+    color: #c0cfff;
+    letter-spacing: .02em;
+  }
+  .ujian-box ol { padding-left: 20px; }
+  .ujian-box li {
+    font-size: 13.5px;
+    color: rgba(255,255,255,.82);
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+  .ujian-box li strong { color: #fff; }
+
+  /* Method comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: #fff;
+    padding: 11px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+  }
+  .compare-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-soft);
+    background: var(--bg-card);
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:nth-child(even) td { background: var(--bg); }
+  .compare-table td:first-child { font-weight: 600; color: var(--ink); }
+  .compare-table .bsu { color: var(--accent); font-size: 11px; }
+  .compare-table .bsa { color: var(--accent-2); font-size: 11px; }
+
+  /* V-Diagram */
+  .v-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 14px 0 20px;
+    box-shadow: var(--shadow);
+  }
+  .v-diagram .v-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+  .v-diagram .v-num {
+    width: 24px; height: 24px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .v-diagram .v-row.bsa .v-num { background: var(--accent-2); }
+  .v-diagram .v-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .v-diagram .v-sub { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }
+  .v-diagram .v-arrow {
+    font-size: 22px;
+    text-align: center;
+    color: var(--border);
+    margin: 4px 0;
+    padding-left: 12px;
+  }
+  .v-diagram .v-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 10px 0;
+  }
+  .v-diagram .v-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .v-diagram .v-tag.bsa { color: var(--accent-2); }
+
+  /* Error types */
+  .error-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .error-card {
+    background: #fff5f5;
+    border: 1px solid #ffd0d0;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .error-card h5 { font-size: 12.5px; font-weight: 700; color: #c0392b; margin-bottom: 4px; }
+  .error-card p { font-size: 12px; color: #5c3030; margin: 0; }
+
+  /* Checklist */
+  .checklist {
+    background: #f0faf5;
+    border: 1px solid #c0e8d0;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 12px 0 20px;
+  }
+  .checklist h4 { font-size: 14px; font-weight: 700; color: var(--success); margin-bottom: 12px; }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .checklist-item .check { color: var(--success); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ===== GLOSSARY PAGE ===== */
+  .glossary-header {
+    background: linear-gradient(135deg, #1a1a2e, #2a3a7a);
+    border-radius: var(--radius);
+    padding: 32px 36px;
+    color: #fff;
+    margin-bottom: 28px;
+  }
+  .glossary-header .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--accent-2);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .glossary-header h2 {
+    font-family: var(--font-head);
+    font-size: 26px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .glossary-header p { color: rgba(255,255,255,.65); font-size: 14px; }
+
+  .gloss-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  #gloss-search {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg-card);
+    outline: none;
+    transition: border-color .18s;
+  }
+  #gloss-search:focus { border-color: var(--accent); }
+  .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    transition: all .18s;
+    font-family: var(--font-body);
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .gloss-count {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+  .gloss-count span { font-weight: 700; color: var(--accent); }
+
+  .gloss-group { margin-bottom: 24px; }
+  .gloss-group-letter {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 6px 0 8px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .gloss-item {
+    display: flex;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    transition: background .15s;
+  }
+  .gloss-item:hover { background: var(--accent-bg); }
+  .gloss-term {
+    min-width: 200px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .gloss-module {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 2px 7px;
+    border-radius: 10px;
+    align-self: flex-start;
+    margin-top: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .gloss-def {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    flex: 1;
+    line-height: 1.55;
+  }
+  .gloss-item.hidden { display: none; }
+
+  /* Peta modul */
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .map-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all .18s;
+    box-shadow: var(--shadow);
+  }
+  .map-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .map-card .m-num { font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .map-card h5 { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 260px; }
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #menu-toggle { display: block; }
+    .page { padding: 24px 20px 60px; }
+    .concept-grid, .module-grid { grid-template-columns: 1fr 1fr; }
+    .example-row { grid-template-columns: 1fr; }
+    .gloss-item { flex-direction: column; gap: 6px; }
+    .gloss-term { min-width: unset; }
+    .home-hero { padding: 32px 24px; }
+    .home-hero::after { display: none; }
+  }
+
+  /* ===== OVERLAY ===== */
+  #overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 99;
+  }
+  #overlay.open { display: block; }
+
+  /* Crafted by */
+  .crafted {
+    text-align: right;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding: 10px 48px 0;
+    letter-spacing: .04em;
+  }
+  .crafted em { font-style: normal; color: var(--accent-2); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="overlay" onclick="closeSidebar()"></div>
+<div id="app">
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="course-code">BING4318</div>
+    <h1>Teori &amp; Masalah Penerjemahan</h1>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Menu Utama</div>
+    <div class="nav-item active" onclick="showPage('home')">
+      <span class="icon">🏠</span>
+      <span>Beranda</span>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Modul</div>
+    <div class="nav-item" onclick="showPage('m1')"><span class="num">1</span><span>Fungsi Bahasa</span></div>
+    <div class="nav-item" onclick="showPage('m2')"><span class="num">2</span><span>Ihwal Penerjemahan</span></div>
+    <div class="nav-item" onclick="showPage('m3')"><span class="num">3</span><span>Prinsip Dasar</span></div>
+    <div class="nav-item" onclick="showPage('m4')"><span class="num">4</span><span>Proses Penerjemahan</span></div>
+    <div class="nav-item" onclick="showPage('m5')"><span class="num">5</span><span>Metode Penerjemahan</span></div>
+    <div class="nav-item" onclick="showPage('m6')"><span class="num">6</span><span>Prosedur Penerjemahan</span></div>
+    <div class="nav-item" onclick="showPage('m7')"><span class="num">7</span><span>Penerjemahan Antarbudaya</span></div>
+    <div class="nav-item" onclick="showPage('m8')"><span class="num">8</span><span>Penyuntingan &amp; Evaluasi</span></div>
+    <div class="nav-item" onclick="showPage('m9')"><span class="num">9</span><span>Anotasi Penerjemahan</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Referensi</div>
+    <div class="nav-item" onclick="showPage('glossary')">
+      <span class="icon">📚</span>
+      <span>Glosarium Lengkap</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">Modul 1–9 · Offline Edition</div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="breadcrumb">BING4318 &rsaquo; <span id="breadcrumb-text">Beranda</span></div>
+    <div style="font-size:12px;color:var(--ink-muted)">📖 Offline</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- HOME                                                          -->
+  <!-- ============================================================ -->
+  <div class="page active" id="page-home">
+    <div class="home-hero">
+      <div class="tag">Rangkuman Lengkap</div>
+      <h2>Teori dan Masalah Penerjemahan</h2>
+      <p>Rangkuman modul lengkap BING4318 untuk persiapan UTS, UAS, dan Tugas Akhir Program (TAP). Tersedia 9 modul dan glosarium terpadu.</p>
+    </div>
+
+    <h3 style="font-family:var(--font-head);font-size:18px;margin-bottom:14px;color:var(--ink)">Peta Modul</h3>
+    <div class="module-grid">
+      <div class="module-card" onclick="showPage('m1')"><div class="mod-num">Modul 1</div><h3>Fungsi Bahasa</h3><p>Bühler, Jakobson, fungsi kognitif, jaringan semantis, skema.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m2')"><div class="mod-num">Modul 2</div><h3>Ihwal Penerjemahan</h3><p>Hakikat, penerjemah profesional, masalah penerjemahan.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m3')"><div class="mod-num">Modul 3</div><h3>Prinsip Dasar</h3><p>Kesepadanan formal, dinamis, semantik, komunikatif. Akurat, jelas, wajar.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m4')"><div class="mod-num">Modul 4</div><h3>Proses Penerjemahan</h3><p>Analisis–Transfer–Restrukturisasi, deverbalisasi, pra &amp; pascapenerjemahan.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m5')"><div class="mod-num">Modul 5</div><h3>Metode Penerjemahan</h3><p>V Diagram Newmark: 8 metode dari kata per kata hingga adaptasi.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m6')"><div class="mod-num">Modul 6</div><h3>Prosedur Penerjemahan</h3><p>Transferensi, calque, naturalisasi, transposisi, modulasi, dan lainnya.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m7')"><div class="mod-num">Modul 7</div><h3>Penerjemahan Antarbudaya</h3><p>Mona Baker, idiom, figuratif, simile, metafora, skopos, audience design.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m8')"><div class="mod-num">Modul 8</div><h3>Penyuntingan &amp; Evaluasi</h3><p>Editing vs proofreading, kode etik penyunting, jenis kesalahan Hatim.</p><div class="arrow">→</div></div>
+      <div class="module-card" onclick="showPage('m9')"><div class="mod-num">Modul 9</div><h3>Anotasi Penerjemahan</h3><p>Prinsip anotasi, format, praktik, dan argumentasi akademik.</p><div class="arrow">→</div></div>
+    </div>
+
+    <div class="info-strip">
+      <strong>💡 Tips:</strong> Modul yang paling sering keluar dalam UTS/UAS: <strong>Modul 3, 5, 6, 7, dan 9</strong>. Untuk analisis skripsi penerjemahan, fokus pada prosedur (Modul 6) dan anotasi (Modul 9).
+    </div>
+    <div class="crafted">crafted by: <em>Syaifuddin</em></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 1                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m1">
+    <div class="module-header">
+      <div class="eyebrow">Modul 1</div>
+      <h2>Fungsi Bahasa</h2>
+      <p class="desc">Dasar memahami bagaimana bahasa bekerja sebagai alat komunikasi dan alat berpikir — fondasi seluruh teori penerjemahan.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m1-kb1')">KB 1: Fungsi Bahasa</button>
+      <button class="kb-tab" onclick="switchTab(this,'m1-kb2')">Kognitif &amp; Skema</button>
+      <button class="kb-tab" onclick="switchTab(this,'m1-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m1-kb1">
+      <div class="section-title">Fungsi Utama Bahasa</div>
+      <p>Bahasa merupakan alat komunikasi untuk mengungkapkan pikiran, menyampaikan informasi, menyatakan keinginan, dan mempengaruhi orang lain.</p>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Fungsi A</div><h5>Struktural</h5><p>Berkaitan dengan sistem dan hubungan antarunsur bahasa (fonologi, gramatika, semantik).</p></div>
+        <div class="concept-card"><div class="cc-num">Fungsi B</div><h5>Pragmatis</h5><p>Berkaitan dengan penggunaan bahasa dalam komunikasi nyata di masyarakat.</p></div>
+      </div>
+
+      <div class="section-title">Model Organon — Karl Bühler</div>
+      <p>Bühler memandang bahasa sebagai alat komunikasi antara penutur dan petutur mengenai sesuatu.</p>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">1</div><h5>Representatif</h5><p>Menggambarkan atau mewakili suatu objek atau keadaan.</p></div>
+        <div class="concept-card"><div class="cc-num">2</div><h5>Ekspresif</h5><p>Mengungkapkan perasaan, sikap, atau keadaan penutur.</p></div>
+        <div class="concept-card"><div class="cc-num">3</div><h5>Apelatif</h5><p>Mempengaruhi atau mengajak petutur melakukan sesuatu.</p></div>
+      </div>
+
+      <div class="section-title">6 Fungsi Bahasa — Roman Jakobson</div>
+      <p>Jakobson memperluas teori Bühler menjadi enam fungsi bahasa.</p>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">1</div><h5>Referensial</h5><p>Berhubungan dengan isi atau informasi yang disampaikan.</p></div>
+        <div class="concept-card"><div class="cc-num">2</div><h5>Emotif</h5><p>Mengungkapkan sikap dan perasaan penutur.</p></div>
+        <div class="concept-card"><div class="cc-num">3</div><h5>Konatif</h5><p>Ditujukan kepada petutur untuk memunculkan tindakan.</p></div>
+        <div class="concept-card"><div class="cc-num">4</div><h5>Fatis</h5><p>Membuka, mempertahankan, atau mengakhiri komunikasi. (Halo, Selamat pagi)</p></div>
+        <div class="concept-card"><div class="cc-num">5</div><h5>Puitis</h5><p>Menekankan keindahan atau estetika bahasa.</p></div>
+        <div class="concept-card"><div class="cc-num">6</div><h5>Metalingual</h5><p>Bahasa digunakan untuk menjelaskan bahasa itu sendiri.</p></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m1-kb2">
+      <div class="section-title">Fungsi Kognitif Bahasa</div>
+      <p>Bahasa tidak hanya menjadi alat komunikasi, tetapi juga alat berpikir. Melalui bahasa manusia dapat menyimpan pengetahuan, mengolah informasi, memahami teks, menafsirkan makna, dan mengembangkan penalaran.</p>
+
+      <div class="section-title">Jaringan Semantis</div>
+      <p>Informasi dan pengalaman manusia tersimpan dalam bentuk konsep-konsep yang saling berhubungan dalam otak.</p>
+      <div class="example-box">
+        <div class="ex-label">Contoh: Konsep SEKOLAH</div>
+        <p style="font-size:13.5px;color:var(--ink-soft);">Guru → Murid → Kepala Sekolah → Kelas → Buku → Ujian → Jadwal — semua saling berkaitan dalam jaringan semantis.</p>
+      </div>
+
+      <div class="section-title">Teori Skema</div>
+      <p>Skema adalah gambaran mental yang tersimpan dalam pikiran berdasarkan pengalaman seseorang. Skema membantu memahami situasi komunikasi, menafsirkan teks, dan menghubungkan informasi baru dengan pengalaman sebelumnya.</p>
+
+      <div class="section-title">Implikasi bagi Penerjemahan</div>
+      <p>Penerjemah tidak cukup menerjemahkan makna referensial saja. Harus juga memperhatikan:</p>
+      <ul class="content-list">
+        <li><strong>Makna asosiatif</strong> — makna tambahan dari pengalaman</li>
+        <li><strong>Makna afektif/emotif</strong> — berkaitan dengan perasaan</li>
+        <li><strong>Konotasi (nilai rasa)</strong> — nilai emosional atau budaya</li>
+        <li><strong>Latar budaya</strong> penulis dan pembaca</li>
+      </ul>
+    </div>
+
+    <div class="kb-panel" id="m1-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li>Bahasa memiliki fungsi <strong>struktural, kognitif, dan komunikatif</strong>.</li>
+          <li>Karl Bühler: <strong>representatif, ekspresif, apelatif</strong>.</li>
+          <li>Jakobson: <strong>referensial, emotif, konatif, fatis, puitis, metalingual</strong>.</li>
+          <li>Fungsi kognitif berkaitan dengan <strong>pikiran, penalaran, jaringan semantis, skema, dan pengetahuan ensiklopedis</strong>.</li>
+          <li>Tujuan komunikasi: <strong>penyampaian pesan dan tercapainya pemahaman bersama</strong>.</li>
+          <li>Dalam penerjemahan, selain makna referensial harus diperhatikan <strong>makna asosiatif, afektif, dan konotatif</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 2                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m2">
+    <div class="module-header">
+      <div class="eyebrow">Modul 2</div>
+      <h2>Ihwal Penerjemahan</h2>
+      <p class="desc">Hakikat penerjemahan, kompetensi penerjemah profesional, dan masalah-masalah utama dalam penerjemahan.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m2-kb1')">KB 1: Hakikat</button>
+      <button class="kb-tab" onclick="switchTab(this,'m2-kb2')">KB 2: Penerjemah Profesional</button>
+      <button class="kb-tab" onclick="switchTab(this,'m2-kb3')">KB 3: Masalah</button>
+      <button class="kb-tab" onclick="switchTab(this,'m2-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m2-kb1">
+      <div class="section-title">Pengertian Penerjemahan</div>
+      <blockquote>Penerjemahan adalah proses memahami teks dalam bahasa sumber (BSu) dan mengungkapkan kembali pesan tersebut ke dalam bahasa sasaran (BSa) sehingga menghasilkan teks sasaran yang sepadan.</blockquote>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Tahap 1</div><h5>Memahami</h5><p>Membaca, menelusuri informasi, dan memahami konteks teks sumber.</p></div>
+        <div class="concept-card"><div class="cc-num">Tahap 2</div><h5>Mengalihkan</h5><p>Mencari padanan yang tepat dari BSu ke BSa.</p></div>
+        <div class="concept-card"><div class="cc-num">Tahap 3</div><h5>Menulis Kembali</h5><p>Menyusun teks sasaran yang alami dan mudah dipahami.</p></div>
+      </div>
+      <div class="section-title">Unsur Utama Penerjemahan</div>
+      <p>Yang diterjemahkan bukan kata-kata, melainkan <strong>pesan dan makna</strong>. Penerjemah berperan sekaligus sebagai <strong>pembaca, penulis, dan mediator budaya</strong>.</p>
+    </div>
+
+    <div class="kb-panel" id="m2-kb2">
+      <div class="section-title">Pedagogis vs Profesional</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Pedagogis</div><h5>Pembelajaran</h5><p>Untuk melatih kemampuan bahasa, memahami tata bahasa, meningkatkan kosakata.</p></div>
+        <div class="concept-card"><div class="cc-num">Profesional</div><h5>Kebutuhan Nyata</h5><p>Buku, artikel, dokumen hukum, karya sastra, subtitle film. Penerjemah bertanggung jawab penuh.</p></div>
+      </div>
+
+      <div class="section-title">Kompetensi Penerjemah Profesional</div>
+      <div class="card"><h4>📖 Pembaca Kritis</h4><p>Memahami isi teks, maksud penulis, dan makna tersirat secara mendalam.</p></div>
+      <div class="card"><h4>✍️ Penulis yang Baik</h4><p>Menulis dengan jelas, menggunakan gaya bahasa yang sesuai, menyesuaikan dengan pembaca sasaran.</p></div>
+      <div class="card"><h4>🔍 Penyunting (Editor)</h4><p>Membandingkan hasil terjemahan dengan teks sumber, memperbaiki kesalahan, memastikan keterbacaan.</p></div>
+
+      <div class="section-title">Etika Penerjemah</div>
+      <ul class="content-list">
+        <li>Jujur dan menjaga kerahasiaan dokumen</li>
+        <li>Tidak mengubah isi sesuka hati</li>
+        <li>Menghormati hak penulis</li>
+        <li>Bertanggung jawab atas hasil kerja</li>
+      </ul>
+    </div>
+
+    <div class="kb-panel" id="m2-kb3">
+      <div class="section-title">Masalah Utama Penerjemahan</div>
+      <div class="error-grid">
+        <div class="error-card"><h5>Perbedaan Bahasa</h5><p>Struktur, kosakata, dan sistem makna yang berbeda antarbahasa.</p></div>
+        <div class="error-card"><h5>Perbedaan Budaya</h5><p>Thanksgiving, prom, cottage — konsep yang tidak memiliki padanan langsung.</p></div>
+        <div class="error-card"><h5>Perbedaan Makna</h5><p>Satu kata bisa bermakna banyak. Contoh: <em>bank</em> (lembaga keuangan / tepi sungai).</p></div>
+        <div class="error-card"><h5>Masalah Istilah</h5><p>Bidang hukum, kedokteran, ekonomi, dan teknik memerlukan pemahaman khusus.</p></div>
+        <div class="error-card"><h5>Pembaca Sasaran</h5><p>Teks yang sama bisa diterjemahkan berbeda jika target pembacanya berbeda.</p></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m2-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li>Penerjemahan adalah <strong>pengalihan makna</strong>, bukan pengalihan kata.</li>
+          <li>Unsur utama: <strong>makna, pengalihan makna, kesepadanan</strong>.</li>
+          <li>Penerjemah berperan sebagai <strong>pembaca, penulis, dan mediator budaya</strong>.</li>
+          <li>Kompetensi penerjemah: <strong>membaca kritis, menulis, menyunting</strong>.</li>
+          <li>Masalah utama berasal dari <strong>perbedaan bahasa, budaya, makna, istilah, dan pembaca sasaran</strong>.</li>
+          <li>Terjemahan yang baik harus <strong>akurat, jelas, dan berterima</strong> bagi pembaca sasaran.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 3                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m3">
+    <div class="module-header">
+      <div class="eyebrow">Modul 3</div>
+      <h2>Prinsip Dasar Penerjemahan</h2>
+      <p class="desc">Kesepadanan (equivalence) sebagai inti penerjemahan, serta prinsip akurat, jelas, dan wajar menurut Larson (1984).</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m3-kb1')">KB 1: Kesepadanan</button>
+      <button class="kb-tab" onclick="switchTab(this,'m3-kb2')">KB 2: Prinsip Penerjemahan</button>
+      <button class="kb-tab" onclick="switchTab(this,'m3-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m3-kb1">
+      <div class="section-title">Pengertian Kesepadanan</div>
+      <blockquote>Padanan terjemahan harus mengungkapkan pesan yang sama secara wajar dalam bahasa sasaran. Pembaca terjemahan diharapkan memahami pesan yang sama seperti pembaca teks asli.</blockquote>
+
+      <div class="section-title">Jenis-Jenis Kesepadanan</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">A</div><h5>Kesepadanan Formal</h5><p>Mempertahankan bentuk dan struktur BSu. Digunakan pada teks hukum, agama, dokumen resmi.</p></div>
+        <div class="concept-card"><div class="cc-num">B</div><h5>Kesepadanan Dinamis</h5><p>Menekankan efek yang diterima pembaca. Pembaca sasaran memperoleh pemahaman yang sama.</p></div>
+        <div class="concept-card"><div class="cc-num">C</div><h5>Kesepadanan Komunikatif</h5><p>Berorientasi pada keberhasilan komunikasi. Pesan mudah dipahami dan alami.</p></div>
+        <div class="concept-card"><div class="cc-num">D</div><h5>Kesepadanan Semantik</h5><p>Mengutamakan makna asli sambil tetap memperhatikan konteks BSa.</p></div>
+      </div>
+
+      <div class="section-title">Terjemahan Optimal &amp; Zero Translation</div>
+      <div class="highlight">
+        <strong>Terjemahan Optimal:</strong> Terjemahan yang paling mendekati makna sumber berdasarkan sumber daya linguistik dan budaya yang tersedia. Kesepadanan sempurna sering tidak mungkin dicapai.
+      </div>
+      <p><strong>Zero Translation:</strong> Kata tidak diterjemahkan karena tidak ditemukan padanannya. Contoh: <em>software, internet, email</em>.</p>
+    </div>
+
+    <div class="kb-panel" id="m3-kb2">
+      <div class="section-title">Prinsip Utama: Akurat, Jelas, Wajar (Larson, 1984)</div>
+      <div class="card"><h4>✅ Akurat (Accuracy)</h4><p>Pesan BSu disampaikan secara benar. Tidak boleh terjadi penambahan, pengurangan, atau perubahan informasi.</p></div>
+      <div class="card"><h4>✅ Jelas (Clarity)</h4><p>Pesan mudah dipahami pembaca sasaran. Kalimat tidak ambigu, pilihan kata mudah dipahami.</p></div>
+      <div class="card"><h4>✅ Wajar (Naturalness)</h4><p>Hasil terjemahan terasa alami. Pembaca seharusnya merasa teks ditulis dalam bahasa sasaran.</p></div>
+
+      <div class="section-title">Register, Tenor, dan Konteks</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Register</div><h5>Ragam Bahasa</h5><p>Dipengaruhi oleh topik, situasi komunikasi, dan hubungan antarpenutur.</p></div>
+        <div class="concept-card"><div class="cc-num">Tenor</div><h5>Pihak Komunikasi</h5><p>Guru↔Murid, Dokter↔Pasien. Hubungan ini memengaruhi pilihan bahasa.</p></div>
+        <div class="concept-card"><div class="cc-num">Konteks</div><h5>Situasi</h5><p>Makna kata tidak dapat dipisahkan dari konteks. Kata <em>fat</em> bisa: gemuk, tambun, berisi, gendut.</p></div>
+      </div>
+
+      <div class="section-title">Audience Design &amp; Need Analysis</div>
+      <p><strong>Audience Design:</strong> Penerjemah harus mempertimbangkan siapa pembaca sasaran (usia, pendidikan, latar budaya).</p>
+      <p><strong>Need Analysis:</strong> Menentukan sasaran pembaca, tujuan penerjemahan, dan strategi yang tepat sebelum memulai.</p>
+    </div>
+
+    <div class="kb-panel" id="m3-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li><strong>Kesepadanan (equivalence)</strong> adalah inti penerjemahan.</li>
+          <li>Kesepadanan sempurna jarang tercapai karena perbedaan bahasa dan budaya.</li>
+          <li>Jenis: <strong>formal, dinamis, semantik, dan komunikatif</strong>.</li>
+          <li>Prinsip utama Larson: <strong>akurat, jelas, dan wajar</strong>.</li>
+          <li>Penerjemah harus memperhatikan <strong>register, tenor, konteks, dan pembaca sasaran</strong>.</li>
+          <li>Konsep penting ujian: <strong>equivalence, optimal translation, zero translation, audience design, need analysis</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 4                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m4">
+    <div class="module-header">
+      <div class="eyebrow">Modul 4</div>
+      <h2>Proses Penerjemahan</h2>
+      <p class="desc">Prapenerjemahan, proses inti (Analisis–Transfer–Restrukturisasi), dan pascapenerjemahan. Model Nida &amp; Taber serta Durieux.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m4-kb1')">KB 1: Pra &amp; Proses</button>
+      <button class="kb-tab" onclick="switchTab(this,'m4-kb2')">KB 2: Pascapenerjemahan</button>
+      <button class="kb-tab" onclick="switchTab(this,'m4-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m4-kb1">
+      <div class="section-title">Diagram Proses — Nida &amp; Taber (1974)</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Tahap 1</div><h5>Analisis (Analysis)</h5><p>Membaca TSu untuk memahami makna, struktur, konteks, dan tujuan komunikasi.</p></div>
+        <div class="concept-card"><div class="cc-num">Tahap 2</div><h5>Transfer</h5><p>Makna yang telah dipahami dipindahkan ke dalam pikiran penerjemah. Belum terbentuk TSa.</p></div>
+        <div class="concept-card"><div class="cc-num">Tahap 3</div><h5>Restrukturisasi</h5><p>Makna disusun kembali ke dalam bahasa sasaran yang alami dan mudah dipahami.</p></div>
+      </div>
+
+      <div class="section-title">Deverbalisasi</div>
+      <blockquote>Penerjemah melepaskan diri dari bentuk kata-kata asli, menangkap makna di balik kata-kata tersebut, dan membentuk citra mental tentang pesan yang ingin disampaikan.</blockquote>
+
+      <div class="section-title">Tiga Tahap Praktis — Durieux (1995)</div>
+      <div class="card"><h4>📋 Sebelum Menerjemahkan</h4><p>Membaca TSu, mencari informasi tambahan, memahami konteks, menggunakan ensiklopedia dan referensi.</p></div>
+      <div class="card"><h4>⌨️ Selama Menerjemahkan</h4><p>Menerjemahkan bagian demi bagian (<em>chunking</em>), menulis kembali makna dalam BSa, membandingkan dengan TSu bila diperlukan.</p></div>
+      <div class="card"><h4>✏️ Setelah Menerjemahkan</h4><p>Menyunting, memperbaiki struktur kalimat, memperbaiki pilihan kata, memeriksa keterbacaan, memastikan kesepadanan makna.</p></div>
+    </div>
+
+    <div class="kb-panel" id="m4-kb2">
+      <div class="section-title">Kegiatan Pascapenerjemahan</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">1</div><h5>Penyuntingan (Editing)</h5><p>Memperbaiki tata bahasa, memperjelas makna, memperbaiki pilihan kata, meningkatkan keterbacaan.</p></div>
+        <div class="concept-card"><div class="cc-num">2</div><h5>Proofreading</h5><p>Pemeriksaan akhir: ejaan, tanda baca, salah ketik, format penulisan.</p></div>
+        <div class="concept-card"><div class="cc-num">3</div><h5>Evaluasi</h5><p>Mengecek apakah terjemahan sudah <strong>akurat, jelas, dan wajar</strong>.</p></div>
+      </div>
+
+      <div class="section-title">Audience Design, Need Analysis &amp; Skopos</div>
+      <p><strong>Skopos</strong> adalah tujuan penerjemahan (Vermeer). Bentuk terjemahan dapat berubah jauh dari TSu apabila diperlukan untuk memenuhi kebutuhan pembaca sasaran.</p>
+      <div class="example-box">
+        <div class="ex-label">Contoh Audience Design</div>
+        <p style="font-size:13.5px;color:var(--ink-soft);">Teks kesehatan dapat diterjemahkan berbeda untuk: <strong>dokter</strong> (teknis), <strong>mahasiswa</strong> (semi-teknis), <strong>anak SD</strong> (sederhana), <strong>masyarakat umum</strong> (populer). Maknanya sama, gaya bahasanya berbeda.</p>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m4-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li>Model Nida &amp; Taber: <strong>Analisis → Transfer → Restrukturisasi</strong>.</li>
+          <li>Sebelum menerjemahkan, lakukan <strong>analisis teks dan konteks</strong>.</li>
+          <li><strong>Deverbalisasi</strong> = memahami makna tanpa terikat pada bentuk kata sumber.</li>
+          <li>Penerjemahan = proses <strong>memahami dan membuat pembaca paham</strong>.</li>
+          <li>Tahapan praktis: <strong>sebelum, selama, dan setelah menerjemahkan</strong>.</li>
+          <li>Pascapenerjemahan: <strong>editing, proofreading, evaluasi, dan revisi</strong>.</li>
+          <li>Konsep ujian: <strong>analysis-transfer-restructuring, deverbalisasi, chunking, audience design, need analysis, skopos</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 5                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m5">
+    <div class="module-header">
+      <div class="eyebrow">Modul 5</div>
+      <h2>Metode Penerjemahan</h2>
+      <p class="desc">8 metode penerjemahan Peter Newmark (1988) dalam V Diagram — dari orientasi BSu hingga BSa.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m5-kb1')">KB 1: Berorientasi BSu</button>
+      <button class="kb-tab" onclick="switchTab(this,'m5-kb2')">KB 2: Berorientasi BSa</button>
+      <button class="kb-tab" onclick="switchTab(this,'m5-v')">V Diagram</button>
+      <button class="kb-tab" onclick="switchTab(this,'m5-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m5-kb1">
+      <div class="section-title">Metode Berorientasi pada BSu</div>
+      <p>Berusaha mempertahankan bentuk, struktur, dan unsur budaya teks sumber sebanyak mungkin.</p>
+      <div class="card"><h4>1. Kata per Kata <span class="badge">Word-for-Word</span></h4><p>Setiap kata diterjemahkan langsung berdasarkan arti kamus; urutan kata asli dipertahankan. Contoh: <em>He is a good boy → Dia adalah seorang baik anak laki-laki.</em> Sering tidak alami.</p></div>
+      <div class="card"><h4>2. Harfiah <span class="badge">Literal</span></h4><p>Struktur gramatikal disesuaikan ke BSa tetapi makna kata masih langsung. Contoh: <em>in good hands → di tangan-tangan yang baik.</em> Makna idiom hilang.</p></div>
+      <div class="card"><h4>3. Setia <span class="badge">Faithful</span></h4><p>Sangat setia pada maksud penulis dan nuansa TSu. Tetap mempertahankan unsur budaya asli; kadang terasa asing bagi pembaca sasaran.</p></div>
+      <div class="card"><h4>4. Semantis <span class="badge">Semantic</span></h4><p>Makna akurat tetapi tetap memperhatikan kewajaran BSa. Lebih fleksibel dari setia. Cocok untuk karya sastra dan teks akademik.</p></div>
+    </div>
+
+    <div class="kb-panel" id="m5-kb2">
+      <div class="section-title">Metode Berorientasi pada BSa</div>
+      <p>Mengutamakan keterbacaan dan kemudahan pemahaman pembaca sasaran.</p>
+      <div class="card"><h4>5. Adaptasi <span class="badge">Adaptation</span></h4><p>Metode paling bebas. Karakter, latar, budaya bahkan alur dapat diubah. Banyak digunakan pada drama, puisi, iklan, karya anak-anak.</p></div>
+      <div class="card"><h4>6. Bebas <span class="badge">Free Translation</span></h4><p>Mengutamakan isi pesan daripada bentuk teks. Bentuk kalimat bisa berubah total; makna utama tetap dipertahankan.</p></div>
+      <div class="card"><h4>7. Idiomatis <span class="badge">Idiomatic</span></h4><p>Menggunakan ungkapan atau idiom yang lazim dalam BSa. Contoh: <em>wet the bed → ngompol</em> (bukan <em>membasahi tempat tidur</em>).</p></div>
+      <div class="card"><h4>8. Komunikatif <span class="badge">Communicative</span></h4><p>Menyampaikan makna kontekstual agar mudah dipahami pembaca sasaran. Cocok untuk artikel populer, buku pelajaran, dan media massa.</p></div>
+    </div>
+
+    <div class="kb-panel" id="m5-v">
+      <div class="section-title">V Diagram Newmark</div>
+      <p>Urutan metode dari <strong>sangat berorientasi BSu</strong> menuju <strong>sangat berorientasi BSa</strong>:</p>
+      <div class="v-diagram">
+        <div class="v-tag">← Berorientasi BSu (Bahasa Sumber)</div>
+        <div class="v-row"><div class="v-num">1</div><div><span class="v-label">Kata per Kata</span><span class="v-sub">— urutan &amp; arti kamus dipertahankan</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row"><div class="v-num">2</div><div><span class="v-label">Harfiah</span><span class="v-sub">— sedikit penyesuaian gramatikal</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row"><div class="v-num">3</div><div><span class="v-label">Setia</span><span class="v-sub">— sangat setia pada maksud penulis</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row"><div class="v-num">4</div><div><span class="v-label">Semantis</span><span class="v-sub">— makna akurat, estetika diperhatikan</span></div></div>
+        <hr class="v-divider">
+        <div class="v-tag bsa">Berorientasi BSa (Bahasa Sasaran) →</div>
+        <div class="v-row bsa"><div class="v-num" style="background:var(--accent-2)">5</div><div><span class="v-label">Komunikatif</span><span class="v-sub">— kemudahan pemahaman pembaca</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row bsa"><div class="v-num" style="background:var(--accent-2)">6</div><div><span class="v-label">Idiomatis</span><span class="v-sub">— ungkapan alami BSa</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row bsa"><div class="v-num" style="background:var(--accent-2)">7</div><div><span class="v-label">Bebas</span><span class="v-sub">— isi pesan diutamakan</span></div></div>
+        <div class="v-arrow">↓</div>
+        <div class="v-row bsa"><div class="v-num" style="background:var(--accent-2)">8</div><div><span class="v-label">Adaptasi</span><span class="v-sub">— paling bebas, budaya dapat diubah</span></div></div>
+      </div>
+
+      <table class="compare-table">
+        <tr><th>Metode</th><th>Fokus Utama</th><th>Orientasi</th></tr>
+        <tr><td>Kata per kata</td><td>Bentuk kata</td><td><span class="bsu">BSu</span></td></tr>
+        <tr><td>Harfiah</td><td>Struktur gramatikal</td><td><span class="bsu">BSu</span></td></tr>
+        <tr><td>Setia</td><td>Maksud penulis</td><td><span class="bsu">BSu</span></td></tr>
+        <tr><td>Semantis</td><td>Makna dan estetika</td><td><span class="bsu">BSu</span></td></tr>
+        <tr><td>Komunikatif</td><td>Pemahaman pembaca</td><td><span class="bsa">BSa</span></td></tr>
+        <tr><td>Idiomatis</td><td>Kealamian ungkapan</td><td><span class="bsa">BSa</span></td></tr>
+        <tr><td>Bebas</td><td>Isi pesan</td><td><span class="bsa">BSa</span></td></tr>
+        <tr><td>Adaptasi</td><td>Budaya sasaran</td><td><span class="bsa">BSa</span></td></tr>
+      </table>
+    </div>
+
+    <div class="kb-panel" id="m5-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li>Modul 5 membahas <strong>8 metode penerjemahan Newmark</strong>.</li>
+          <li>Berorientasi <strong>BSu</strong>: <strong>kata per kata, harfiah, setia, semantis</strong>.</li>
+          <li>Berorientasi <strong>BSa</strong>: <strong>adaptasi, bebas, idiomatis, komunikatif</strong>.</li>
+          <li><strong>Kata per kata</strong> dan <strong>harfiah</strong> dipakai pada tahap awal memahami teks.</li>
+          <li><strong>Semantis</strong> menjaga makna dan nuansa; <strong>komunikatif</strong> menjaga kemudahan pemahaman.</li>
+          <li><strong>Adaptasi</strong> paling jauh dari TSu; <strong>kata per kata</strong> paling dekat.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 6                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m6">
+    <div class="module-header">
+      <div class="eyebrow">Modul 6</div>
+      <h2>Prosedur Penerjemahan</h2>
+      <p class="desc">Teknik penerjemahan pada tingkat kata, frasa, klausa, dan kalimat. Berbeda dengan metode yang bekerja pada tingkat teks.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m6-kb1')">KB 1: Condong BSu</button>
+      <button class="kb-tab" onclick="switchTab(this,'m6-kb2')">KB 2: Condong BSa</button>
+      <button class="kb-tab" onclick="switchTab(this,'m6-comp')">Perbandingan</button>
+      <button class="kb-tab" onclick="switchTab(this,'m6-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m6-kb1">
+      <div class="section-title">Prosedur Condong ke BSu</div>
+      <div class="card"><h4>1. Transferensi / Borrowing</h4><p>Kata dari BSu dipertahankan apa adanya dalam BSa. Tujuan: mempertahankan warna lokal BSu atau karena belum ada padanan.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">go green → <strong>go green</strong> | sale → <strong>sale</strong></p></div>
+      </div>
+      <div class="card"><h4>2. Penerjemahan Langsung (Direct Translation)</h4><p>Nama lembaga/istilah tertentu dipertahankan karena tidak ada padanan resmi di BSa.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">Circuit Court → <strong>Circuit Court</strong></p></div>
+      </div>
+      <div class="card"><h4>3. Penerjemahan Harfiah (Literal Translation)</h4><p>Kata/frasa diterjemahkan sesuai arti leksikalnya tanpa memperhatikan makna idiomatik.</p>
+        <div class="example-box"><div class="ex-label">Contoh (sering salah)</div>
+          <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">chicken feed</span></div>
+          <div class="example-row"><span class="label">Harfiah</span><span class="arrow-icon">→</span><span class="value">makanan ayam ❌ (makna sebenarnya: upah sangat kecil)</span></div>
+        </div>
+      </div>
+      <div class="card"><h4>4. Calque (Pungutan Terjemahan)</h4><p>Menerjemahkan unsur-unsur BSu secara langsung sambil mempertahankan pola/struktur aslinya.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div>
+          <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">Central Bank → Bank Sentral</span></div>
+          <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">Blueprint → Cetak biru</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">Ideologi: Forenisasi &amp; Pelokalan</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Forenisasi</div><h5>Foreignization</h5><p>Mempertahankan unsur budaya asing dalam TSa. Tujuan: mengenalkan budaya sumber.</p></div>
+        <div class="concept-card"><div class="cc-num">Pelokalan</div><h5>Domestication</h5><p>Menyesuaikan teks dengan budaya sasaran. Tujuan: memudahkan pemahaman pembaca.</p></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m6-kb2">
+      <div class="section-title">Prosedur Condong ke BSa</div>
+      <div class="card"><h4>5. Naturalisasi</h4><p>Kata asing diserap dan disesuaikan dengan sistem ejaan BSa.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">business → <strong>bisnis</strong> | creativity → <strong>kreativitas</strong> | cheetah → <strong>citah</strong></p></div>
+      </div>
+      <div class="card"><h4>6. Transposisi</h4><p>Mengubah struktur gramatikal tanpa mengubah makna. Meliputi perubahan kelas kata, struktur kalimat, atau urutan kata.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">run your business → <strong>menjalankan bisnis Anda</strong></p></div>
+      </div>
+      <div class="card"><h4>7. Modulasi</h4><p>Mengubah sudut pandang atau cara melihat suatu konsep agar lebih alami dalam BSa. Makna tetap sama.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div>
+          <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">I lost my wallet.</span></div>
+          <div class="example-row"><span class="label">TSa</span><span class="arrow-icon">→</span><span class="value">Dompet saya hilang.</span></div>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-muted);margin-top:4px;">Sudut pandang berubah dari pelaku → keadaan objek.</p>
+      </div>
+      <div class="card"><h4>8. Pemadanan Budaya (Cultural Equivalent)</h4><p>Mengganti unsur budaya BSu dengan unsur budaya yang lebih dikenal dalam budaya sasaran.</p></div>
+      <div class="card"><h4>9. Deskripsi / Eksplanasi</h4><p>Istilah yang tidak memiliki padanan dijelaskan dengan uraian. Contoh: <em>brain drain → pelarian tenaga ahli ke luar negeri</em>.</p></div>
+    </div>
+
+    <div class="kb-panel" id="m6-comp">
+      <div class="section-title">Metode vs Prosedur</div>
+      <table class="compare-table">
+        <tr><th>Modul 5 — Metode</th><th>Modul 6 — Prosedur</th></tr>
+        <tr><td>Tingkat teks/wacana</td><td>Tingkat kata, frasa, klausa, kalimat</td></tr>
+        <tr><td>Bersifat umum</td><td>Bersifat teknis dan operasional</td></tr>
+        <tr><td>Contoh: Semantis, Komunikatif</td><td>Contoh: Transposisi, Modulasi, Naturalisasi</td></tr>
+      </table>
+
+      <div class="section-title">Identifikasi Cepat Prosedur</div>
+      <table class="compare-table">
+        <tr><th>Contoh Terjemahan</th><th>Prosedur</th></tr>
+        <tr><td>business → bisnis</td><td>Naturalisasi</td></tr>
+        <tr><td>Circuit Court → Circuit Court</td><td>Direct Translation</td></tr>
+        <tr><td>Directory of Contributors → Direktori Kontributor</td><td>Calque</td></tr>
+        <tr><td>run your business → menjalankan bisnis Anda</td><td>Transposisi</td></tr>
+        <tr><td>I lost my wallet → Dompet saya hilang</td><td>Modulasi</td></tr>
+        <tr><td>brain drain → pelarian tenaga ahli ke luar negeri</td><td>Deskripsi</td></tr>
+      </table>
+    </div>
+
+    <div class="kb-panel" id="m6-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li><strong>Metode</strong> bekerja pada tingkat teks; <strong>prosedur</strong> pada tingkat kata, frasa, kalimat.</li>
+          <li>Condong <strong>BSu</strong>: <strong>transferensi, direct translation, literal translation, calque</strong>.</li>
+          <li>Condong <strong>BSa</strong>: <strong>naturalisasi, transposisi, modulasi, pemadanan budaya, deskripsi</strong>.</li>
+          <li><strong>Naturalisasi</strong> = penyesuaian ejaan (<em>business → bisnis</em>).</li>
+          <li><strong>Transposisi</strong> = perubahan struktur gramatikal.</li>
+          <li><strong>Modulasi</strong> = perubahan sudut pandang tanpa mengubah makna.</li>
+          <li>Ideologi: <strong>forenisasi (foreignization)</strong> dan <strong>pelokalan (domestication)</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 7                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m7">
+    <div class="module-header">
+      <div class="eyebrow">Modul 7</div>
+      <h2>Penerjemahan Antarbudaya</h2>
+      <p class="desc">Penerjemahan budaya, bahasa figuratif (simile, metafora, peribahasa, eufemisme), need analysis, audience design, dan skopos.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m7-kb1')">KB 1: Penerjemahan Budaya</button>
+      <button class="kb-tab" onclick="switchTab(this,'m7-kb2')">KB 2: Bahasa Figuratif</button>
+      <button class="kb-tab" onclick="switchTab(this,'m7-kb3')">KB 3: Tujuan &amp; Sasaran</button>
+      <button class="kb-tab" onclick="switchTab(this,'m7-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m7-kb1">
+      <div class="section-title">Bahasa dan Budaya Tidak Dapat Dipisahkan</div>
+      <p>Ketika menerjemahkan, penerjemah tidak hanya berhadapan dengan kata-kata, tetapi juga dengan nilai, kebiasaan, sejarah, dan cara pandang masyarakat pengguna bahasa tersebut.</p>
+
+      <div class="section-title">11 Masalah Leksikal — Mona Baker (1992)</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">a</div><h5>Konsep khas budaya</h5><p>imam, black ice, upacara adat</p></div>
+        <div class="concept-card"><div class="cc-num">b</div><h5>Konsep tak dileksikalkan</h5><p>am, pm</p></div>
+        <div class="concept-card"><div class="cc-num">c</div><h5>Makna sangat kompleks</h5><p>empowerment</p></div>
+        <div class="concept-card"><div class="cc-num">d</div><h5>Perbedaan sistem makna</h5><p>we, us ↔ kami, kita</p></div>
+        <div class="concept-card"><div class="cc-num">e</div><h5>Kekurangan kata umum</h5><p>accommodation</p></div>
+        <div class="concept-card"><div class="cc-num">f</div><h5>Kekurangan kata khusus</h5><p>invention, discovery, finding</p></div>
+        <div class="concept-card"><div class="cc-num">g</div><h5>Perbedaan sudut pandang budaya</h5><p>Cara pandang budaya yang berbeda</p></div>
+        <div class="concept-card"><div class="cc-num">h</div><h5>Perbedaan makna ekspresif</h5><p>Makna emosional berbeda antarbahasa</p></div>
+        <div class="concept-card"><div class="cc-num">i</div><h5>Perbedaan bentuk bahasa</h5><p>Struktur dan bentuk yang berbeda</p></div>
+        <div class="concept-card"><div class="cc-num">j</div><h5>Perbedaan frekuensi</h5><p>Kata yang lazim di BSu mungkin jarang di BSa</p></div>
+        <div class="concept-card"><div class="cc-num">k</div><h5>Kata Pungutan (Borrowing)</h5><p>Penggunaan istilah asli dari BSu</p></div>
+      </div>
+
+      <div class="section-title">Masalah Penerjemahan Frasa</div>
+      <div class="example-box">
+        <div class="ex-label">Idiom: wet the bed</div>
+        <div class="example-row"><span class="label">Harfiah</span><span class="arrow-icon">→</span><span class="value">membasahi tempat tidur ❌</span></div>
+        <div class="example-row"><span class="label">Idiomatis</span><span class="arrow-icon">→</span><span class="value">ngompol ✅</span></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m7-kb2">
+      <div class="section-title">Pengertian Bahasa Figuratif</div>
+      <p>Bahasa yang digunakan tidak dalam makna harfiah, melainkan menggunakan perbandingan, kiasan, atau perlambangan. Dalam bahasa Indonesia disebut <strong>majas</strong>.</p>
+
+      <div class="card"><h4>🦁 Simile</h4><p>Perbandingan <strong>eksplisit</strong> menggunakan kata: seperti, bagaikan, laksana, as, like.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">As brave as a lion → Seberani singa</p></div>
+      </div>
+      <div class="card"><h4>💡 Metafora</h4><p>Perbandingan <strong>implisit</strong> tanpa kata pembanding.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">Time is money → Waktu adalah uang (waktu sangat berharga)</p></div>
+      </div>
+      <div class="card"><h4>📖 Peribahasa</h4><p>Sering tidak dapat diterjemahkan secara harfiah. Penerjemah harus mencari peribahasa yang setara atau menjelaskan maknanya.</p>
+        <div class="example-box"><div class="ex-label">Contoh Indonesia</div><p style="font-size:13.5px;color:var(--ink-soft);">Air tenang menghanyutkan • Musuh dalam selimut • Telur di ujung tanduk</p></div>
+      </div>
+      <div class="card"><h4>🌸 Eufemisme</h4><p>Ungkapan untuk memperhalus makna.</p>
+        <div class="example-box"><div class="ex-label">Contoh</div><p style="font-size:13.5px;color:var(--ink-soft);">ketergantungan obat-obatan • klab malam • terbunuh</p></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m7-kb3">
+      <div class="section-title">Need Analysis (Analisis Kebutuhan)</div>
+      <p>Sebelum menerjemahkan, penerjemah harus mengetahui: mengapa teks diterjemahkan? untuk siapa? dalam situasi apa? apa tujuan akhirnya?</p>
+
+      <div class="section-title">Audience Design</div>
+      <div class="example-box">
+        <div class="ex-label">Satu teks, tiga pembaca berbeda</div>
+        <p style="font-size:13.5px;color:var(--ink-soft);">Teks yang sama dapat diterjemahkan berbeda untuk: <strong>siswa SD</strong>, <strong>wanita pedesaan</strong>, <strong>pembaca dewasa terdidik</strong> — walaupun pesan dasarnya sama.</p>
+      </div>
+
+      <div class="section-title">Skopos Theory — Vermeer</div>
+      <blockquote>Teks sasaran dapat berbeda jauh dari teks sumber apabila perubahan tersebut diperlukan untuk memenuhi kebutuhan pembaca sasaran.</blockquote>
+      <p>Yang harus dipertimbangkan sebelum penerjemahan dimulai: target pembaca, tujuan penerjemahan, dan konteks penggunaan.</p>
+    </div>
+
+    <div class="kb-panel" id="m7-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li>Penerjemahan adalah <strong>alih bahasa sekaligus alih budaya</strong>.</li>
+          <li>Masalah budaya muncul ketika konsep tidak memiliki padanan dalam BSa.</li>
+          <li>Mona Baker menjelaskan <strong>11 masalah leksikal</strong> dalam penerjemahan.</li>
+          <li>Bahasa figuratif meliputi <strong>simile, metafora, peribahasa, dan eufemisme</strong>.</li>
+          <li>Penerjemah harus memahami <strong>budaya sumber dan budaya sasaran</strong>.</li>
+          <li>Sebelum menerjemahkan perlu dilakukan <strong>Need Analysis</strong> dan <strong>Audience Design</strong>.</li>
+          <li>Konsep penting: <strong>cultural translation, idiom, figurative language, cultural equivalent, need analysis, audience design, skopos</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 8                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m8">
+    <div class="module-header">
+      <div class="eyebrow">Modul 8</div>
+      <h2>Penyuntingan &amp; Evaluasi Terjemahan</h2>
+      <p class="desc">Prinsip penyuntingan, perbedaan editing vs proofreading, kode etik penyunting, dan jenis-jenis kesalahan terjemahan menurut Hatim (2001).</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m8-kb1')">KB 1: Penyuntingan</button>
+      <button class="kb-tab" onclick="switchTab(this,'m8-kb2')">KB 2: Evaluasi</button>
+      <button class="kb-tab" onclick="switchTab(this,'m8-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m8-kb1">
+      <div class="section-title">Editing vs Proofreading</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Editing</div><h5>Penyuntingan</h5><p>Berfokus pada isi, logika, struktur kalimat, pilihan kata, dan kesepadanan makna.</p></div>
+        <div class="concept-card"><div class="cc-num">Proofreading</div><h5>Koreksi</h5><p>Berfokus pada salah ketik, ejaan, tanda baca, dan kesalahan teknis sebelum cetak.</p></div>
+      </div>
+      <div class="highlight"><strong>Mudah diingat:</strong> Editing memperbaiki <em>isi</em>, proofreading memperbaiki <em>permukaan</em>.</div>
+
+      <div class="section-title">Tiga Prinsip Utama Penyuntingan</div>
+      <div class="card"><h4>📖 A. Menguasai Kemahiran Membaca</h4><p>Mampu memahami TSu, TSa, dan hubungan keduanya. Tugas utamanya: membandingkan kedua teks.</p></div>
+      <div class="card"><h4>🇮🇩 B. Menguasai Bahasa Indonesia</h4><p>Memahami kosakata, struktur bahasa, ragam bahasa, dan laras bahasa agar dapat menilai apakah terjemahan sudah benar dan baik.</p></div>
+      <div class="card"><h4>🎯 C. Tekun dan Cermat</h4><p>Teliti, sabar, konsisten, memperhatikan detail kecil. Kesalahan kecil bisa mengubah makna keseluruhan teks.</p></div>
+
+      <div class="section-title">Kode Etik Penyunting</div>
+      <p><strong>Penyunting tidak boleh:</strong> mengubah makna sesuka hati, memaksakan gaya pribadinya, atau merusak maksud penerjemah.</p>
+      <p><strong>Penyunting harus:</strong> menghormati karya penerjemah dan melakukan perubahan hanya jika memang memperbaiki kualitas.</p>
+      <div class="highlight">Jika makna sudah <strong>jelas, tepat, dan tidak bertele-tele</strong> — penyunting <strong>tidak boleh mengubahnya</strong> hanya karena berbeda selera.</div>
+    </div>
+
+    <div class="kb-panel" id="m8-kb2">
+      <div class="section-title">Jenis Kesalahan Terjemahan — Hatim (2001)</div>
+      <div class="error-grid">
+        <div class="error-card"><h5>A. Inversion of Meaning</h5><p>Makna berlawanan dengan TSu. Contoh: <em>He is alive → Dia sudah meninggal.</em></p></div>
+        <div class="error-card"><h5>B. Omission</h5><p>Ada bagian penting yang hilang dalam terjemahan.</p></div>
+        <div class="error-card"><h5>C. Ambiguity</h5><p>Terjemahan menghasilkan makna ganda yang tidak ada dalam TSu.</p></div>
+        <div class="error-card"><h5>D. Addition</h5><p>Penerjemah menambahkan informasi yang tidak diperlukan.</p></div>
+        <div class="error-card"><h5>E. Deviation</h5><p>Makna bergeser terlalu jauh dari TSu.</p></div>
+        <div class="error-card"><h5>F. Modification</h5><p>Makna berubah akibat pilihan kata atau struktur tertentu.</p></div>
+      </div>
+
+      <div class="section-title">Checklist Evaluasi Bahasa</div>
+      <div class="checklist">
+        <h4>✅ Yang Diperiksa Penyunting</h4>
+        <div class="checklist-item"><span class="check">✔</span><span><strong>Ketepatan Makna</strong> — Apakah pesan sama dengan TSu?</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span><strong>Kejelasan</strong> — Apakah mudah dipahami?</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span><strong>Kewajaran</strong> — Apakah terasa alami dalam bahasa Indonesia?</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span><strong>Tata Bahasa</strong> — Apakah sesuai kaidah bahasa Indonesia?</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span><strong>Konsistensi Istilah</strong> — Apakah istilah diterjemahkan secara konsisten?</span></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m8-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li><strong>Penyuntingan</strong> memperbaiki isi dan bahasa; <strong>proofreading</strong> memperbaiki kesalahan teknis.</li>
+          <li>Penyunting terjemahan harus membandingkan <strong>TSu dan TSa</strong>.</li>
+          <li>Tiga prinsip: <strong>menguasai membaca, menguasai bahasa Indonesia, serta tekun dan cermat</strong>.</li>
+          <li>Penyunting tidak boleh mengubah teks hanya karena <strong>perbedaan selera</strong>.</li>
+          <li>Jenis kesalahan Hatim: <strong>inversion, omission, ambiguity, addition, deviation, modification</strong>.</li>
+          <li>Konsep sering muncul: <strong>editing vs proofreading, kode etik penyunting, identifikasi jenis kesalahan</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODUL 9                                                       -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-m9">
+    <div class="module-header">
+      <div class="eyebrow">Modul 9 — Modul Terakhir</div>
+      <h2>Anotasi dalam Penerjemahan</h2>
+      <p class="desc">Modul integrasi dari Modul 1–8. Membahas prinsip dan praktik anotasi penerjemahan — kemampuan menjelaskan dan mempertanggungjawabkan keputusan terjemahan.</p>
+    </div>
+
+    <div class="kb-tabs">
+      <button class="kb-tab active" onclick="switchTab(this,'m9-kb1')">KB 1: Prinsip Anotasi</button>
+      <button class="kb-tab" onclick="switchTab(this,'m9-kb2')">KB 2: Praktik Anotasi</button>
+      <button class="kb-tab" onclick="switchTab(this,'m9-sum')">Ringkasan Ujian</button>
+    </div>
+
+    <div class="kb-panel active" id="m9-kb1">
+      <div class="section-title">Apa Itu Anotasi?</div>
+      <blockquote>Anotasi dalam penerjemahan adalah penjelasan mengenai alasan penerjemah memilih suatu padanan, metode, prosedur, atau strategi tertentu. Menjawab pertanyaan: <strong>"Mengapa saya menerjemahkan bagian ini seperti itu?"</strong></blockquote>
+
+      <div class="section-title">Mengapa Anotasi Diperlukan?</div>
+      <p>Anotasi memungkinkan penerjemah untuk:</p>
+      <ul class="content-list">
+        <li>Mempertanggungjawabkan pilihannya</li>
+        <li>Menunjukkan pemahaman teori</li>
+        <li>Menjelaskan kesulitan yang dihadapi</li>
+        <li>Menunjukkan strategi yang digunakan</li>
+      </ul>
+
+      <div class="section-title">Kapan Anotasi Dibuat?</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Masalah</div><h5>Masalah Penerjemahan</h5><p>Istilah budaya, idiom, metafora, eufemisme, istilah teknis.</p></div>
+        <div class="concept-card"><div class="cc-num">Keputusan</div><h5>Keputusan Penting</h5><p>Menggunakan modulasi, transposisi, naturalisasi, pemadanan budaya.</p></div>
+      </div>
+      <div class="highlight">Tidak semua kata perlu dianotasi. Yang dianotasi adalah bagian yang <strong>menarik, bermasalah, atau membutuhkan penjelasan</strong>.</div>
+
+      <div class="section-title">Fungsi Anotasi</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">A</div><h5>Akademik</h5><p>Menunjukkan kemampuan analisis penerjemah.</p></div>
+        <div class="concept-card"><div class="cc-num">B</div><h5>Dokumentasi</h5><p>Mencatat alasan pemilihan strategi.</p></div>
+        <div class="concept-card"><div class="cc-num">C</div><h5>Evaluatif</h5><p>Memudahkan dosen/editor/peneliti mengevaluasi kualitas terjemahan.</p></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m9-kb2">
+      <div class="section-title">Langkah-Langkah Membuat Anotasi</div>
+      <div class="concept-grid">
+        <div class="concept-card"><div class="cc-num">Langkah 1</div><h5>Identifikasi Masalah</h5><p>Tentukan bagian yang bermasalah atau menarik dalam terjemahan.</p></div>
+        <div class="concept-card"><div class="cc-num">Langkah 2</div><h5>Tentukan Solusi</h5><p>Solusi penerjemahan yang digunakan untuk mengatasi masalah.</p></div>
+        <div class="concept-card"><div class="cc-num">Langkah 3</div><h5>Tentukan Teori</h5><p>Teori dari modul yang mendukung keputusan penerjemahan.</p></div>
+        <div class="concept-card"><div class="cc-num">Langkah 4</div><h5>Jelaskan Alasan</h5><p>Alasan pemilihan strategi tersebut secara akademik.</p></div>
+      </div>
+
+      <div class="section-title">Contoh Anotasi</div>
+
+      <div class="example-box">
+        <div class="ex-label">Contoh 1: Calque</div>
+        <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">Central Bank</span></div>
+        <div class="example-row"><span class="label">TSa</span><span class="arrow-icon">→</span><span class="value">Bank Sentral</span></div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;"><strong>Anotasi:</strong> Diterjemahkan menggunakan prosedur <em>calque</em> karena istilah tersebut sudah menjadi padanan baku dalam bahasa Indonesia. (Newmark, 1988)</p>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">Contoh 2: Modulasi</div>
+        <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">I lost my wallet.</span></div>
+        <div class="example-row"><span class="label">TSa</span><span class="arrow-icon">→</span><span class="value">Dompet saya hilang.</span></div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;"><strong>Anotasi:</strong> Terjadi perubahan sudut pandang dari pelaku tindakan menjadi keadaan objek. Strategi ini termasuk prosedur <em>modulasi</em> dan dipilih karena lebih alami dalam bahasa Indonesia.</p>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">Contoh 3: Idiomatis</div>
+        <div class="example-row"><span class="label">TSu</span><span class="arrow-icon">→</span><span class="value">Wet the bed</span></div>
+        <div class="example-row"><span class="label">TSa</span><span class="arrow-icon">→</span><span class="value">Ngompol</span></div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;"><strong>Anotasi:</strong> Diterjemahkan secara idiomatis karena penerjemahan harfiah (<em>membasahi tempat tidur</em>) tidak menghasilkan makna yang alami dalam bahasa Indonesia.</p>
+      </div>
+
+      <div class="section-title">Kesalahan Umum dalam Anotasi</div>
+      <div class="error-grid">
+        <div class="error-card"><h5>❌ Hanya Menjelaskan Arti</h5><p>"Wet the bed berarti ngompol." — Tidak menjelaskan <em>mengapa</em> dan <em>teori apa</em> yang digunakan.</p></div>
+        <div class="error-card"><h5>❌ Tidak Menggunakan Teori</h5><p>"Saya memilih kata ini karena lebih bagus." — Harus menyebut prosedur/metode spesifik.</p></div>
+        <div class="error-card"><h5>❌ Terlalu Panjang</h5><p>Anotasi harus fokus, jelas, berbasis teori, dan langsung ke masalah yang dibahas.</p></div>
+      </div>
+
+      <div class="checklist">
+        <h4>✅ Karakteristik Anotasi yang Baik</h4>
+        <div class="checklist-item"><span class="check">✔</span><span>Menjelaskan masalah penerjemahan</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span>Menjelaskan solusi yang dipilih</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span>Menyebut teori yang digunakan</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span>Menjelaskan alasan pemilihan strategi</span></div>
+        <div class="checklist-item"><span class="check">✔</span><span>Singkat tetapi informatif</span></div>
+      </div>
+    </div>
+
+    <div class="kb-panel" id="m9-sum">
+      <div class="ujian-box">
+        <h4>📝 Ringkasan Super Singkat untuk Ujian</h4>
+        <ol>
+          <li><strong>Anotasi</strong> = penjelasan mengenai alasan pemilihan strategi penerjemahan.</li>
+          <li>Tidak semua bagian dianotasi; fokus pada bagian yang <strong>bermasalah atau menarik</strong>.</li>
+          <li>Anotasi harus menjelaskan: <strong>masalah, solusi, teori, alasan pemilihan strategi</strong>.</li>
+          <li>Modul 9 merupakan <strong>aplikasi dari Modul 1–8</strong>.</li>
+          <li>Anotasi yang baik harus berbasis teori: kesepadanan, metode, prosedur, budaya, evaluasi.</li>
+          <li>Konsep sering keluar: <strong>anotasi, justifikasi, identifikasi masalah penerjemahan, argumentasi teoritis</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="section-title">Peta Besar BING4318</div>
+      <div class="map-grid">
+        <div class="map-card" onclick="showPage('m1')"><div class="m-num">Modul 1</div><h5>Fungsi Bahasa</h5></div>
+        <div class="map-card" onclick="showPage('m2')"><div class="m-num">Modul 2</div><h5>Hakikat Penerjemahan</h5></div>
+        <div class="map-card" onclick="showPage('m3')"><div class="m-num">Modul 3</div><h5>Kesepadanan &amp; Prinsip</h5></div>
+        <div class="map-card" onclick="showPage('m4')"><div class="m-num">Modul 4</div><h5>Proses Penerjemahan</h5></div>
+        <div class="map-card" onclick="showPage('m5')"><div class="m-num">Modul 5</div><h5>Metode Penerjemahan</h5></div>
+        <div class="map-card" onclick="showPage('m6')"><div class="m-num">Modul 6</div><h5>Prosedur Penerjemahan</h5></div>
+        <div class="map-card" onclick="showPage('m7')"><div class="m-num">Modul 7</div><h5>Penerjemahan Antarbudaya</h5></div>
+        <div class="map-card" onclick="showPage('m8')"><div class="m-num">Modul 8</div><h5>Penyuntingan &amp; Evaluasi</h5></div>
+        <div class="map-card" onclick="showPage('m9')"><div class="m-num">Modul 9</div><h5>Anotasi</h5></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- GLOSARIUM                                                     -->
+  <!-- ============================================================ -->
+  <div class="page" id="page-glossary">
+    <div class="glossary-header">
+      <div class="eyebrow">Referensi</div>
+      <h2>Glosarium Lengkap</h2>
+      <p>Semua istilah penting dari Modul 1 hingga Modul 9 — dapat dicari dan difilter berdasarkan modul.</p>
+    </div>
+
+    <div class="gloss-controls">
+      <input type="text" id="gloss-search" placeholder="Cari istilah..." oninput="filterGlossary()">
+      <div class="filter-btns">
+        <button class="filter-btn active" onclick="filterModule(this,'all')">Semua</button>
+        <button class="filter-btn" onclick="filterModule(this,'M1')">M1</button>
+        <button class="filter-btn" onclick="filterModule(this,'M2')">M2</button>
+        <button class="filter-btn" onclick="filterModule(this,'M3')">M3</button>
+        <button class="filter-btn" onclick="filterModule(this,'M4')">M4</button>
+        <button class="filter-btn" onclick="filterModule(this,'M5')">M5</button>
+        <button class="filter-btn" onclick="filterModule(this,'M6')">M6</button>
+        <button class="filter-btn" onclick="filterModule(this,'M7')">M7</button>
+        <button class="filter-btn" onclick="filterModule(this,'M8')">M8</button>
+        <button class="filter-btn" onclick="filterModule(this,'M9')">M9</button>
+      </div>
+    </div>
+    <div class="gloss-count" id="gloss-count">Menampilkan <span id="gloss-num">0</span> istilah</div>
+    <div id="glossary-list"></div>
+  </div>
+
+  <div class="crafted" id="page-crafted-global" style="padding:20px 48px 32px;font-size:11px;color:var(--ink-muted);text-align:right;">crafted by: <em style="font-style:normal;color:var(--accent-2);font-weight:600;">Syaifuddin</em></div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ==================== GLOSSARY DATA ====================
+const glossaryData = [
+  // MODUL 1
+  {term:"Bahasa",def:"Sistem lambang yang digunakan manusia untuk berkomunikasi.",mod:"M1"},
+  {term:"Fungsi Struktural",def:"Fungsi bahasa yang berkaitan dengan struktur dan sistem bahasa.",mod:"M1"},
+  {term:"Fungsi Pragmatis",def:"Fungsi bahasa yang berkaitan dengan penggunaan bahasa dalam komunikasi.",mod:"M1"},
+  {term:"Fungsi Representatif",def:"Fungsi bahasa untuk menggambarkan atau mewakili sesuatu (Bühler).",mod:"M1"},
+  {term:"Fungsi Ekspresif",def:"Fungsi bahasa untuk mengungkapkan perasaan penutur.",mod:"M1"},
+  {term:"Fungsi Apelatif",def:"Fungsi bahasa untuk mempengaruhi petutur.",mod:"M1"},
+  {term:"Fungsi Referensial",def:"Fungsi bahasa yang berfokus pada isi pesan atau informasi (Jakobson).",mod:"M1"},
+  {term:"Fungsi Emotif",def:"Fungsi bahasa yang menunjukkan emosi atau sikap penutur (Jakobson).",mod:"M1"},
+  {term:"Fungsi Konatif",def:"Fungsi bahasa yang bertujuan mempengaruhi tindakan petutur.",mod:"M1"},
+  {term:"Fungsi Fatis",def:"Fungsi bahasa untuk membuka, mempertahankan, atau mengakhiri komunikasi.",mod:"M1"},
+  {term:"Fungsi Puitis",def:"Fungsi bahasa yang menekankan keindahan bentuk bahasa.",mod:"M1"},
+  {term:"Fungsi Metalingual",def:"Fungsi bahasa untuk menjelaskan bahasa itu sendiri.",mod:"M1"},
+  {term:"Jaringan Semantis",def:"Hubungan antarkonsep yang tersimpan dalam memori manusia.",mod:"M1"},
+  {term:"Pengetahuan Ensiklopedis",def:"Pengetahuan umum tentang dunia yang dimiliki seseorang.",mod:"M1"},
+  {term:"Skema (Schema)",def:"Struktur pengetahuan mental berdasarkan pengalaman.",mod:"M1"},
+  {term:"Makna Referensial",def:"Makna dasar yang menunjuk langsung pada objek atau konsep tertentu.",mod:"M1"},
+  {term:"Makna Asosiatif",def:"Makna tambahan yang muncul berdasarkan pengalaman atau asosiasi individu.",mod:"M1"},
+  {term:"Konotasi (Nilai Rasa)",def:"Makna tambahan yang mengandung nilai emosional atau budaya.",mod:"M1"},
+  {term:"Makna Afektif/Emotif",def:"Makna yang berkaitan dengan perasaan atau emosi.",mod:"M1"},
+  {term:"Semiotika",def:"Ilmu yang mempelajari tanda dan makna.",mod:"M1"},
+  // MODUL 2
+  {term:"Penerjemahan",def:"Proses mengalihkan pesan dari bahasa sumber ke bahasa sasaran.",mod:"M2"},
+  {term:"Bahasa Sumber (BSu)",def:"Bahasa asal teks yang diterjemahkan.",mod:"M2"},
+  {term:"Bahasa Sasaran (BSa)",def:"Bahasa tujuan hasil terjemahan.",mod:"M2"},
+  {term:"Teks Sumber (TSu)",def:"Naskah asli yang diterjemahkan.",mod:"M2"},
+  {term:"Teks Sasaran (TSa)",def:"Hasil terjemahan.",mod:"M2"},
+  {term:"Penerjemah Profesional",def:"Penerjemah yang bekerja untuk kebutuhan nyata masyarakat.",mod:"M2"},
+  {term:"Penerjemahan Pedagogis",def:"Penerjemahan untuk tujuan pembelajaran bahasa.",mod:"M2"},
+  {term:"Interferensi",def:"Pengaruh bahasa atau budaya lain yang menyebabkan kesalahan penerjemahan.",mod:"M2"},
+  {term:"Pengalihan Makna",def:"Proses memindahkan makna dari BSu ke BSa.",mod:"M2"},
+  {term:"Padanan",def:"Bentuk dalam bahasa sasaran yang mewakili makna bahasa sumber.",mod:"M2"},
+  // MODUL 3
+  {term:"Kesepadanan (Equivalence)",def:"Tingkat kesesuaian makna antara teks sumber dan teks sasaran.",mod:"M3"},
+  {term:"Formal Equivalence",def:"Kesepadanan yang mempertahankan bentuk bahasa sumber.",mod:"M3"},
+  {term:"Dynamic Equivalence",def:"Kesepadanan yang menekankan efek pada pembaca sasaran.",mod:"M3"},
+  {term:"Communicative Equivalence",def:"Kesepadanan yang berorientasi pada keberhasilan komunikasi.",mod:"M3"},
+  {term:"Semantic Equivalence",def:"Kesepadanan yang berfokus pada makna teks sumber.",mod:"M3"},
+  {term:"Terjemahan Optimal",def:"Terjemahan terbaik yang dapat dicapai dalam kondisi tertentu.",mod:"M3"},
+  {term:"Zero Translation",def:"Unsur bahasa yang tidak diterjemahkan karena alasan tertentu.",mod:"M3"},
+  {term:"Accuracy (Akurat)",def:"Ketepatan pengalihan pesan dari bahasa sumber tanpa penambahan/pengurangan.",mod:"M3"},
+  {term:"Clarity (Jelas)",def:"Kejelasan pesan dalam bahasa sasaran agar mudah dipahami.",mod:"M3"},
+  {term:"Naturalness (Wajar)",def:"Kewajaran bentuk bahasa hasil terjemahan; terasa alami.",mod:"M3"},
+  {term:"Register",def:"Ragam bahasa yang digunakan sesuai konteks komunikasi.",mod:"M3"},
+  {term:"Tenor",def:"Hubungan antara peserta komunikasi yang memengaruhi pilihan bahasa.",mod:"M3"},
+  {term:"Translation Shift",def:"Perubahan bentuk yang dilakukan agar makna tetap tersampaikan.",mod:"M3"},
+  {term:"Cultural Equivalence",def:"Kesepadanan berdasarkan unsur budaya.",mod:"M3"},
+  // MODUL 4
+  {term:"Prapenerjemahan",def:"Tahap persiapan sebelum menerjemahkan.",mod:"M4"},
+  {term:"Pascapenerjemahan",def:"Tahap setelah proses penerjemahan selesai.",mod:"M4"},
+  {term:"Analisis Teks",def:"Kegiatan memahami isi, konteks, dan tujuan teks sebelum diterjemahkan.",mod:"M4"},
+  {term:"Transfer",def:"Tahap pengalihan makna dalam pikiran penerjemah (model Nida & Taber).",mod:"M4"},
+  {term:"Restructuring (Restrukturisasi)",def:"Tahap penyusunan kembali makna ke bahasa sasaran.",mod:"M4"},
+  {term:"Deverbalisasi",def:"Proses memahami makna tanpa terikat pada bentuk kata asli.",mod:"M4"},
+  {term:"Chunking",def:"Menerjemahkan teks dalam bagian-bagian kecil yang bermakna.",mod:"M4"},
+  {term:"Skopos",def:"Tujuan yang ingin dicapai oleh terjemahan (teori Vermeer).",mod:"M4"},
+  {term:"Audience Design",def:"Penyesuaian bahasa berdasarkan target pembaca.",mod:"M4"},
+  {term:"Need Analysis",def:"Analisis kebutuhan penerjemahan sebelum proses dimulai.",mod:"M4"},
+  {term:"Keterbacaan",def:"Tingkat kemudahan teks untuk dipahami pembaca.",mod:"M4"},
+  // MODUL 5
+  {term:"Metode Penerjemahan",def:"Pendekatan umum dalam menerjemahkan teks pada tingkat wacana.",mod:"M5"},
+  {term:"Word-for-Word Translation",def:"Penerjemahan kata demi kata berdasarkan arti kamus; urutan kata dipertahankan.",mod:"M5"},
+  {term:"Literal Translation",def:"Penerjemahan harfiah dengan sedikit penyesuaian gramatikal.",mod:"M5"},
+  {term:"Faithful Translation",def:"Penerjemahan yang setia pada maksud dan konteks teks sumber.",mod:"M5"},
+  {term:"Semantic Translation",def:"Penerjemahan yang mengutamakan makna dan nuansa teks sumber.",mod:"M5"},
+  {term:"Adaptation",def:"Penyesuaian budaya secara luas pada teks sasaran; metode paling bebas.",mod:"M5"},
+  {term:"Free Translation",def:"Penerjemahan bebas yang mengutamakan isi pesan.",mod:"M5"},
+  {term:"Idiomatic Translation",def:"Penerjemahan menggunakan idiom dan ungkapan alami bahasa sasaran.",mod:"M5"},
+  {term:"Communicative Translation",def:"Penerjemahan yang berorientasi pada pemahaman pembaca sasaran.",mod:"M5"},
+  {term:"V Diagram Newmark",def:"Diagram yang menunjukkan spektrum 8 metode dari orientasi BSu ke BSa.",mod:"M5"},
+  // MODUL 6
+  {term:"Prosedur Penerjemahan",def:"Teknik penerjemahan pada tingkat kata, frasa, klausa, atau kalimat.",mod:"M6"},
+  {term:"Transferensi (Borrowing)",def:"Mempertahankan istilah bahasa sumber apa adanya dalam BSa.",mod:"M6"},
+  {term:"Direct Translation",def:"Mempertahankan nama atau istilah tertentu karena tidak ada padanan.",mod:"M6"},
+  {term:"Calque",def:"Pungutan terjemahan yang mengikuti pola/struktur bahasa sumber.",mod:"M6"},
+  {term:"Naturalisasi",def:"Penyesuaian ejaan kata asing ke sistem bahasa sasaran.",mod:"M6"},
+  {term:"Transposisi",def:"Perubahan struktur atau kategori gramatikal tanpa mengubah makna.",mod:"M6"},
+  {term:"Modulasi",def:"Perubahan sudut pandang tanpa mengubah makna.",mod:"M6"},
+  {term:"Cultural Equivalent",def:"Pemadanan unsur budaya BSu dengan unsur budaya BSa.",mod:"M6"},
+  {term:"Descriptive Equivalent",def:"Pemadanan dengan penjelasan/deskripsi uraian.",mod:"M6"},
+  {term:"Foreignization (Forenisasi)",def:"Mempertahankan nuansa budaya asing dalam teks sasaran.",mod:"M6"},
+  {term:"Domestication (Pelokalan)",def:"Menyesuaikan teks dengan budaya sasaran.",mod:"M6"},
+  // MODUL 7
+  {term:"Penerjemahan Antarbudaya",def:"Penerjemahan yang memperhatikan aspek budaya sumber dan sasaran.",mod:"M7"},
+  {term:"Budaya Sumber",def:"Budaya tempat teks sumber lahir dan berkembang.",mod:"M7"},
+  {term:"Budaya Sasaran",def:"Budaya pembaca hasil terjemahan.",mod:"M7"},
+  {term:"Konsep Khas Budaya",def:"Konsep yang hanya dikenal dalam budaya tertentu.",mod:"M7"},
+  {term:"Idiom",def:"Ungkapan yang maknanya tidak dapat ditebak dari kata penyusunnya.",mod:"M7"},
+  {term:"Fixed Expression",def:"Ungkapan tetap yang digunakan secara konvensional.",mod:"M7"},
+  {term:"Bahasa Figuratif",def:"Bahasa yang menggunakan kiasan atau perlambangan (bukan makna harfiah).",mod:"M7"},
+  {term:"Majas",def:"Bentuk bahasa figuratif dalam bahasa Indonesia.",mod:"M7"},
+  {term:"Simile",def:"Perbandingan eksplisit menggunakan kata pembanding (seperti, as, like).",mod:"M7"},
+  {term:"Metafora",def:"Perbandingan implisit tanpa kata pembanding.",mod:"M7"},
+  {term:"Peribahasa",def:"Ungkapan tradisional yang mengandung nasihat atau makna tertentu.",mod:"M7"},
+  {term:"Eufemisme",def:"Ungkapan yang digunakan untuk memperhalus makna.",mod:"M7"},
+  {term:"Cultural Gap",def:"Kesenjangan budaya antara bahasa sumber dan sasaran.",mod:"M7"},
+  {term:"Konteks Budaya",def:"Latar budaya yang memengaruhi makna suatu ungkapan.",mod:"M7"},
+  // MODUL 8
+  {term:"Penyuntingan (Editing)",def:"Proses memperbaiki isi dan bahasa naskah terjemahan.",mod:"M8"},
+  {term:"Proofreading",def:"Pemeriksaan akhir terhadap kesalahan teknis seperti ejaan dan salah ketik.",mod:"M8"},
+  {term:"Penyunting",def:"Orang yang memeriksa dan memperbaiki hasil terjemahan.",mod:"M8"},
+  {term:"Evaluasi Terjemahan",def:"Penilaian terhadap kualitas hasil terjemahan.",mod:"M8"},
+  {term:"Kohesi",def:"Keterkaitan antarunsur dalam teks.",mod:"M8"},
+  {term:"Koherensi",def:"Keruntutan ide dalam teks.",mod:"M8"},
+  {term:"Ragam Bahasa",def:"Variasi penggunaan bahasa sesuai situasi.",mod:"M8"},
+  {term:"Laras Bahasa",def:"Ragam bahasa berdasarkan bidang tertentu.",mod:"M8"},
+  {term:"Inversion of Meaning",def:"Kesalahan terjemahan: makna berlawanan dengan teks sumber.",mod:"M8"},
+  {term:"Omission",def:"Kesalahan terjemahan: penghilangan unsur penting.",mod:"M8"},
+  {term:"Addition",def:"Kesalahan terjemahan: penambahan informasi yang tidak diperlukan.",mod:"M8"},
+  {term:"Ambiguity",def:"Kesalahan terjemahan: ketaksaan makna yang tidak ada dalam TSu.",mod:"M8"},
+  {term:"Deviation",def:"Kesalahan terjemahan: penyimpangan makna terlalu jauh.",mod:"M8"},
+  {term:"Modification",def:"Kesalahan terjemahan: perubahan makna akibat pilihan kata/struktur.",mod:"M8"},
+  {term:"Kode Etik Penyunting",def:"Pedoman perilaku profesional penyunting terjemahan.",mod:"M8"},
+  {term:"Konsistensi Istilah",def:"Keseragaman penggunaan istilah dalam teks terjemahan.",mod:"M8"},
+  // MODUL 9
+  {term:"Anotasi",def:"Catatan yang menjelaskan atau mengomentari keputusan penerjemahan.",mod:"M9"},
+  {term:"Anotasi Penerjemahan",def:"Penjelasan akademik mengenai strategi penerjemahan yang digunakan.",mod:"M9"},
+  {term:"Justifikasi",def:"Alasan atau dasar pemilihan strategi penerjemahan.",mod:"M9"},
+  {term:"Translation Problem",def:"Masalah yang muncul dalam proses penerjemahan.",mod:"M9"},
+  {term:"Translation Strategy",def:"Strategi yang digunakan untuk mengatasi masalah penerjemahan.",mod:"M9"},
+  {term:"Argumentasi Akademik",def:"Penjelasan ilmiah yang didukung teori.",mod:"M9"},
+  {term:"TAP",def:"Tugas Akhir Program — ujian komprehensif akhir studi.",mod:"M9"},
+  {term:"Annotation-Based Translation",def:"Pendekatan penerjemahan yang disertai penjelasan keputusan penerjemahan.",mod:"M9"},
+];
+
+let activeModule = 'all';
+
+function buildGlossary(data) {
+  const container = document.getElementById('glossary-list');
+  container.innerHTML = '';
+  const groups = {};
+  data.forEach(item => {
+    const letter = item.term[0].toUpperCase();
+    if (!groups[letter]) groups[letter] = [];
+    groups[letter].push(item);
+  });
+  const sortedLetters = Object.keys(groups).sort();
+  sortedLetters.forEach(letter => {
+    const group = document.createElement('div');
+    group.className = 'gloss-group';
+    group.innerHTML = `<div class="gloss-group-letter">${letter}</div>`;
+    groups[letter].forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'gloss-item';
+      el.dataset.term = item.term.toLowerCase();
+      el.dataset.mod = item.mod;
+      el.innerHTML = `<div class="gloss-term">${item.term}</div><div class="gloss-module">${item.mod}</div><div class="gloss-def">${item.def}</div>`;
+      group.appendChild(el);
+    });
+    container.appendChild(group);
+  });
+  updateCount();
+}
+
+function filterGlossary() {
+  const q = document.getElementById('gloss-search').value.toLowerCase();
+  const items = document.querySelectorAll('.gloss-item');
+  items.forEach(item => {
+    const matchSearch = item.dataset.term.includes(q) || item.querySelector('.gloss-def').textContent.toLowerCase().includes(q);
+    const matchMod = activeModule === 'all' || item.dataset.mod === activeModule;
+    item.classList.toggle('hidden', !(matchSearch && matchMod));
+  });
+  // Hide empty groups
+  document.querySelectorAll('.gloss-group').forEach(g => {
+    const visible = g.querySelectorAll('.gloss-item:not(.hidden)').length > 0;
+    g.style.display = visible ? '' : 'none';
+  });
+  updateCount();
+}
+
+function filterModule(btn, mod) {
+  activeModule = mod;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterGlossary();
+}
+
+function updateCount() {
+  const visible = document.querySelectorAll('.gloss-item:not(.hidden)').length;
+  document.getElementById('gloss-num').textContent = visible;
+}
+
+// ==================== NAVIGATION ====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+
+  // Breadcrumb
+  const names = {
+    home: 'Beranda', m1: 'Modul 1', m2: 'Modul 2', m3: 'Modul 3', m4: 'Modul 4',
+    m5: 'Modul 5', m6: 'Modul 6', m7: 'Modul 7', m8: 'Modul 8', m9: 'Modul 9',
+    glossary: 'Glosarium'
+  };
+  document.getElementById('breadcrumb-text').textContent = names[id] || id;
+
+  // Close sidebar on mobile
+  closeSidebar();
+
+  // Scroll to top
+  document.getElementById('main').scrollTo ? document.getElementById('main').scrollTo(0,0) : window.scrollTo(0,0);
+}
+
+function switchTab(btn, panelId) {
+  const parent = btn.closest('.page') || document.body;
+  const prefix = panelId.split('-')[0];
+  // Deactivate all tabs & panels in this module
+  parent.querySelectorAll('.kb-tab').forEach(t => t.classList.remove('active'));
+  parent.querySelectorAll('.kb-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = document.getElementById(panelId);
+  if (panel) panel.classList.add('active');
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function() {
+  buildGlossary(glossaryData);
+});
+</script>
+</body>
+</html>
